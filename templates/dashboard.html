@@ -55,10 +55,30 @@
 <p>{{ auth }}</p>
 
 
-    <input type="text" id="title" placeholder="Type the title here...">
-    <input type="text" id="message" placeholder="Type your message here...">
+    <!-- <input type="text" id="title" placeholder="Type the title here...">
+    <input type="text" id="message" placeholder="Type your message here..."> -->
 
-    <button id="sendBtn">send</button>
+  <div class="card shadow-sm">
+    <div class="card-body">
+      <h5 class="card-title">Create Post</h5>
+      <div>
+        <div class="mb-3">
+          <input type="text" class="form-control" id="title" placeholder="What's on your mind?" required>
+        </div>
+        <div class="mb-3">
+          <input type="text" class="form-control" id="content" placeholder="Type your message here...">
+        </div>
+        <div class="mb-3">
+          <label>Add an image:</label>
+          <input type="file" class="form-control" id="image" placeholder="Upload an image...">
+        </div>
+        <div class="d-flex justify-content-end">
+          <button type="button" class="btn btn-primary" id="sendBtn">Post</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
     <div id="messages">
 
     </div>
@@ -68,24 +88,32 @@
     
 <script>
     const sendBtn = document.getElementById('sendBtn');
-    const messageInput = document.getElementById('message');
+    const messageInput = document.getElementById('content');
     const titleInput = document.getElementById('title');
+    const imageInput = document.getElementById('image');
     const messagesDiv = document.getElementById('messages');
 
     const socket = io();
     
+  socket.emit('message', {
+    action: 'post',
+    title: document.getElementById('title').value,
+    content: document.getElementById('content').value
+});
+
+
     socket.on('connect', () => {
     socket.send({ action: 'get_posts' });
     console.log('Connected to the server');
 });
 
-        sendBtn.addEventListener('click', () => {
-        const title = titleInput.value;
-        const content = messageInput.value;
-        const action = "post";
-        if(title && content) {
-            socket.send({ title, content, action });
-        }
+    sendBtn.addEventListener('click', () => {
+      const title = titleInput.value;
+      const content = messageInput.value;
+      const action = "post";
+      if(title && content) {
+          socket.send({ title, content, action});
+      }
     });
 
   socket.on('message', (msg) => {
@@ -93,7 +121,9 @@
       messagesDiv.innerHTML = '';  // Clear old messages
       msg.posts.forEach(post => {
         const msgElem = document.createElement('div');
-        msgElem.innerHTML = `<h1>${post.title}</h1><p>${post.content}</p>`;
+        if (post.title) {
+          msgElem.innerHTML = `<h1>${post.title}</h1><p>${post.content}</p>`;
+        }
         messagesDiv.prepend(msgElem);
       });
     } else {

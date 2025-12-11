@@ -1,19 +1,22 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Upload</title>
-</head>
-<body>
-    <h2>Upload a File</h2>
-    <form action="/upload" method="POST" enctype="multipart/form-data">
-        <input type="file" name="file" required>
-        <button type="submit">Upload</button>
-    </form>
-    {% if img_url %}
-    <h1>Uploaded Image:</h1>
-    <img src="{{ img_url }}" width="200"><br>
-    {% endif %}
-</body>
+  <body>
+    <input type="file" id="fileInput" />
+
+    <script src="/path/to/socket.io.js"></script>
+    <script>
+      const socket = io();
+
+      // Define upload function
+      function upload(files) {
+        socket.emit("upload", files[0], (status) => {
+          console.log(status);
+        });
+      }
+
+      // Attach event listener after defining upload
+      const fileInput = document.getElementById("fileInput");
+      fileInput.addEventListener("change", (e) => upload(e.target.files));
+    </script>
+  </body>
 </html>

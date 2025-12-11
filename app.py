@@ -72,9 +72,8 @@ def handle_post(msg):
         content = msg.get('content')
         mongo.db.posts.insert_one({
             "title": title,
-            "content": content
+            "content": content,
         })
-        print("Received post:", msg)
         if msg:
             send(msg, broadcast=True)
     elif action == 'get_posts':
@@ -83,7 +82,7 @@ def handle_post(msg):
         for post in posts:
             post_a.append({
                 "title": post['title'],
-                "content": post['content']
+                "content": post['content'],
             })
         send({ 'action': 'get_posts', 'posts': post_a })
 
@@ -122,4 +121,4 @@ def dashboard():
 
 
 if __name__ == "__main__":
-    app.run(debug=True)
+    app.run(debug=True, host="0.0.0.0")
